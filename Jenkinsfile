@@ -13,7 +13,7 @@ pipeline {
         APP_NAME              = 'simple-taskmanager'
         APP_IMAGE             = 'simple-taskmanager'
         APP_PORT              = '5000'
-        APP_URL               = 'http://172.17.0.1:5000/health'
+        APP_URL = 'http://172.17.0.1:31333/health'
         SLO_AVAILABILITY      = '99'
         SLO_LATENCY_MS        = '500'
         ERROR_BUDGET_TOTAL    = '432'
@@ -104,7 +104,7 @@ pipeline {
                     sleep(time: 15, unit: 'SECONDS')
                     def totalRequests  = 10
                     def successCount   = 0
-                    def totalLatencyMs = 0
+                    def latencyMs = (Float.parseFloat(latency) * 1000).toInteger()
                     for (int i = 1; i <= totalRequests; i++) {
                         def httpCode = sh(
                             script: "curl -o /dev/null -s -w '%{http_code}' --max-time 5 ${env.APP_URL} || echo '000'",
@@ -114,10 +114,9 @@ pipeline {
                             script: "curl -o /dev/null -s -w '%{time_total}' --max-time 5 ${env.APP_URL} || echo '999'",
                             returnStdout: true
                         ).trim()
-                        def latencyMs = (latency.toFloat() * 1000).toInteger()
+                        def latencyMs = (int)(Float.parseFloat(latency) * 1000)
                         totalLatencyMs += latencyMs
-                        if (httpCode == '200') {
-                            successCount++
+                        if (httpCode == '200') {                            successCount++
                             echo "Request ${i}: ✅ ${httpCode} — ${latencyMs}ms"
                         } else {
                             echo "Request ${i}: ❌ ${httpCode} — ${latencyMs}ms"
