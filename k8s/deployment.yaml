@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simple-taskmanager
+  labels:
+    app: simple-taskmanager
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: simple-taskmanager
+  template:
+    metadata:
+      labels:
+        app: simple-taskmanager
+    spec:
+      containers:
+      - name: simple-taskmanager
+        image: simple-taskmanager:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 5000
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "250m"
